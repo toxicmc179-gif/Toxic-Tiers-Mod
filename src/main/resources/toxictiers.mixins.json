@@ -2,6 +2,6 @@
   "required": true,
   "package": "com.toxic.tiers.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["EntityMixin"],
+  "client": ["EntityMixin", "PlayerListHudMixin"],
   "injectors": { "defaultRequire": 1 }
 }
