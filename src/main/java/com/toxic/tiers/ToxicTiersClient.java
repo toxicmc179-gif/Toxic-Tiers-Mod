@@ -53,6 +53,22 @@ public class ToxicTiersClient implements ClientModInitializer {
 		});
 	}
 
+	static String icon(String m) {
+		return switch (m) {
+			case "sword" -> "\u2694"; case "crystal" -> "\u25C6"; case "axe" -> "\u26CF";
+			case "uhc" -> "\u2764"; case "pot" -> "\u2697"; case "smp" -> "\u2618";
+			case "nethpot" -> "\u2668"; case "mace" -> "\u2692"; default -> "\u2726";
+		};
+	}
+
+	static Formatting iconColor(String m) {
+		return switch (m) {
+			case "sword" -> Formatting.AQUA; case "crystal" -> Formatting.LIGHT_PURPLE; case "axe" -> Formatting.GOLD;
+			case "uhc" -> Formatting.RED; case "pot" -> Formatting.DARK_PURPLE; case "smp" -> Formatting.GREEN;
+			case "nethpot" -> Formatting.DARK_RED; case "mace" -> Formatting.GRAY; default -> Formatting.WHITE;
+		};
+	}
+
 	public static Text tag(String name) {
 		if (!on) return null;
 		String key = name.toLowerCase();
@@ -61,7 +77,7 @@ public class ToxicTiersClient implements ClientModInitializer {
 		if (e == null) return null;
 
 		String tier = null;
-		String label = null;
+		String label = mode;
 		if (mode.equals("auto")) {
 			int best = 99;
 			for (Map.Entry<String, String> en : e.tiers().entrySet()) {
@@ -77,8 +93,9 @@ public class ToxicTiersClient implements ClientModInitializer {
 			case '1' -> Formatting.GOLD; case '2' -> Formatting.RED; case '3' -> Formatting.GREEN;
 			case '4' -> Formatting.AQUA; default -> Formatting.GRAY;
 		};
-		String shown = label == null ? tier : tier + " " + label.substring(0, 1).toUpperCase() + label.substring(1);
-		return Text.literal(" [" + shown + "]").formatted(color);
+		return Text.literal(" ")
+			.append(Text.literal(tier).formatted(color))
+			.append(Text.literal(" " + icon(label)).formatted(iconColor(label)));
 	}
 
 	static void fetch(String name, String key) {
