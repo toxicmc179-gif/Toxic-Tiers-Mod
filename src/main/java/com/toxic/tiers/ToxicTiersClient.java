@@ -16,19 +16,20 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ToxicTiersClient implements ClientModInitializer {
-	// رابط الموقع بتاعك
 	static final String API = "https://toxic-tiers.toxicmc179.workers.dev";
 	static final long TTL = 5 * 60_000L;
+	static final List<String> ORDER = List.of("HT1", "LT1", "HT2", "LT2", "HT3", "LT3", "HT4", "LT4", "HT5", "LT5");
 	static final HttpClient HTTP = HttpClient.newHttpClient();
 	record Entry(Map<String, String> tiers, long at) {}
 	static final Map<String, Entry> CACHE = new ConcurrentHashMap<>();
 	static final Set<String> PENDING = ConcurrentHashMap.newKeySet();
-	static volatile String mode = "sword";
+	static volatile String mode = "auto";
 	static volatile boolean on = true;
 
 	@Override
@@ -58,13 +59,26 @@ public class ToxicTiersClient implements ClientModInitializer {
 		Entry e = CACHE.get(key);
 		if ((e == null || System.currentTimeMillis() - e.at() > TTL) && PENDING.add(key)) fetch(name, key);
 		if (e == null) return null;
-		String tier = e.tiers().get(mode);
+
+		String tier = null;
+		String label = null;
+		if (mode.equals("auto")) {
+			int best = 99;
+			for (Map.Entry<String, String> en : e.tiers().entrySet()) {
+				int i = ORDER.indexOf(en.getValue());
+				if (i >= 0 && i < best) { best = i; tier = en.getValue(); label = en.getKey(); }
+			}
+		} else {
+			tier = e.tiers().get(mode);
+		}
 		if (tier == null) return null;
+
 		Formatting color = switch (tier.charAt(tier.length() - 1)) {
 			case '1' -> Formatting.GOLD; case '2' -> Formatting.RED; case '3' -> Formatting.GREEN;
 			case '4' -> Formatting.AQUA; default -> Formatting.GRAY;
 		};
-		return Text.literal(" [" + tier + "]").formatted(color);
+		String shown = label == null ? tier : tier + " " + label.substring(0, 1).toUpperCase() + label.substring(1);
+		return Text.literal(" [" + shown + "]").formatted(color);
 	}
 
 	static void fetch(String name, String key) {
@@ -81,7 +95,7 @@ public class ToxicTiersClient implements ClientModInitializer {
 		}).whenComplete((v, t) -> PENDING.remove(key));
 	}
 
-	static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("toxictiers.txt"); }
+	static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("toxictiers-v2.txt"); }
 	static void save() { try { Files.writeString(file(), mode + "\n" + on); } catch (Exception ignored) {} }
 	static void load() {
 		try {
