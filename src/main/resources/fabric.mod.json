@@ -5,7 +5,10 @@
   "name": "Toxic Tiers",
   "description": "Shows Toxic Tier List ranks next to player names.",
   "environment": "client",
-  "entrypoints": { "client": ["com.toxic.tiers.ToxicTiersClient"] },
+  "entrypoints": {
+    "client": ["com.toxic.tiers.ToxicTiersClient"],
+    "modmenu": ["com.toxic.tiers.ModMenuIntegration"]
+  },
   "mixins": ["toxictiers.mixins.json"],
   "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21", "java": ">=21", "fabric-api": "*" }
 }
